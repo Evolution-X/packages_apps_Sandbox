@@ -417,7 +417,7 @@ private fun AboutSection() {
                     )
                 },
                 onClick = {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/crdroidandroid/android_packages_apps_Sandbox"))
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Evolution-X/packages_apps_Sandbox"))
                     context.startActivity(intent)
                 }
             )
