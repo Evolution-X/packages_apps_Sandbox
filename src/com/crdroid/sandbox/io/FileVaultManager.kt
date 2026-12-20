@@ -106,6 +106,10 @@ class FileVaultManager(context: Context) {
 
     companion object {
         private const val TAG = "FileVaultManager"
+
+        fun migrateLegacyData(context: Context) {
+            VaultDbHelper.getInstance(context)
+        }
         private const val KEY_ALIAS = "ax_vault_master_key"
         private const val ALGORITHM = "AES/GCM/NoPadding"
 
@@ -1441,7 +1445,10 @@ class FileVaultManager(context: Context) {
             fun getInstance(context: Context): VaultDbHelper {
                 instance?.let { return it }
                 return synchronized(this) {
-                    instance ?: VaultDbHelper(context.applicationContext).also {
+                    instance ?: run {
+                        migrateLegacyVault(context.applicationContext)
+                        VaultDbHelper(context.applicationContext)
+                    }.also {
                         it.setWriteAheadLoggingEnabled(true)
                         instance = it
                     }
@@ -1581,3 +1588,45 @@ data class VaultFile(
     val file: File,
     val added: Long = 0L
 )
+
+private const val LEGACY_PACKAGE = "com.android.axion.sandbox"
+private const val VAULT_DB = "vault.db"
+private const val MIGRATION_TAG = "VaultMigration"
+
+private fun migrateLegacyVault(context: Context) {
+    val legacyRoot = File(context.dataDir.parentFile, LEGACY_PACKAGE)
+    val legacyVault = File(legacyRoot, "files/vault")
+    val legacyDb = File(legacyRoot, "databases/$VAULT_DB")
+    try {
+        Os.stat(legacyRoot.path)
+    } catch (e: ErrnoException) {
+        if (e.errno != OsConstants.ENOENT) Log.e(MIGRATION_TAG, "Can't access $legacyRoot", e)
+        return
+    }
+    if (!legacyVault.isDirectory && !legacyDb.isFile) {
+        Log.i(MIGRATION_TAG, "No vault in $legacyRoot: ${legacyRoot.list()?.toList()}")
+        return
+    }
+
+    val vault = File(context.filesDir, "vault")
+    val db = context.getDatabasePath(VAULT_DB)
+    if (db.exists() || vault.walkBottomUp().any { it.isFile && it.name != ".nomedia" }) {
+        Log.w(MIGRATION_TAG, "Vault already in use, leaving $legacyRoot alone")
+        return
+    }
+    vault.deleteRecursively()
+    db.parentFile?.mkdirs()
+
+    try {
+        if (legacyVault.exists()) Os.rename(legacyVault.path, vault.path)
+        for (suffix in listOf("", "-wal", "-shm", "-journal")) {
+            val from = File(legacyDb.path + suffix)
+            if (from.exists()) Os.rename(from.path, db.path + suffix)
+        }
+    } catch (e: ErrnoException) {
+        Log.e(MIGRATION_TAG, "Failed to move vault from $legacyRoot", e)
+        return
+    }
+    legacyRoot.listFiles()?.forEach { it.deleteRecursively() }
+    Log.i(MIGRATION_TAG, "Moved vault from $legacyRoot")
+}

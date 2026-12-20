@@ -43,6 +43,7 @@ class VaultFileProvider : ContentProvider() {
 
     override fun onCreate(): Boolean {
         context?.let {
+            FileVaultManager.migrateLegacyData(it)
             if (!VaultAccessController.isUnlocked()) FileVaultManager.clearDecryptedCache(it)
         }
         return true
