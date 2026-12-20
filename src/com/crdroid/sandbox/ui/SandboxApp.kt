@@ -13,13 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+
 package com.crdroid.sandbox.ui
 
 import android.app.AxSandboxManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.pm.LauncherApps
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.BitmapDrawable
@@ -36,19 +37,21 @@ import android.view.View
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -63,59 +66,62 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.outlined.Apps
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Security
-import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Accessibility
+import androidx.compose.material.icons.rounded.Adb
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DeveloperMode
+import androidx.compose.material.icons.rounded.EnhancedEncryption
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.FolderOff
+import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.HideSource
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.NotificationsNone
+import androidx.compose.material.icons.rounded.PublicOff
+import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Usb
+import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledIconToggleButton
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -125,7 +131,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.RememberObserver
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -163,45 +168,46 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import com.android.axion.compose.applist.AppEntry
-import com.android.axion.compose.applist.AppFilter
-import com.android.axion.compose.applist.rememberAppList
-import com.android.axion.compose.preferences.BasePreference
-import com.android.axion.compose.preferences.ClickablePreference
-import com.android.axion.compose.preferences.PreferenceGroup
-import com.android.axion.compose.preferences.SettingsType
-import com.android.axion.compose.preferences.SwitchPreference
-import com.android.axion.compose.preferences.rememberSettingsFlow
-import com.android.axion.compose.scaffold.AxionLargeTopAppBar
-import com.android.axion.compose.scaffold.AxionScaffold
-import com.android.axion.compose.sheet.BottomSheetDialog
 import com.crdroid.sandbox.R
+import com.crdroid.sandbox.ui.components.BasePreference
+import com.crdroid.sandbox.ui.components.ClickablePreference
+import com.crdroid.sandbox.ui.components.CountChip
+import com.crdroid.sandbox.ui.components.EmptyState
+import com.crdroid.sandbox.ui.components.PreferenceGroup
+import com.crdroid.sandbox.ui.components.PreferenceGroupTitle
+import com.crdroid.sandbox.ui.components.PreferencePosition
+import com.crdroid.sandbox.ui.components.ProvideIconStyle
+import com.crdroid.sandbox.ui.components.ProvidePosition
+import com.crdroid.sandbox.ui.components.SandboxBottomSheet
+import com.crdroid.sandbox.ui.components.SandboxIconButton
+import com.crdroid.sandbox.ui.components.SandboxTextButton
+import com.crdroid.sandbox.ui.components.SandboxTonalButton
+import com.crdroid.sandbox.ui.components.SearchField
+import com.crdroid.sandbox.ui.components.SettingsList
+import com.crdroid.sandbox.ui.components.SettingsScaffold
+import com.crdroid.sandbox.ui.components.SwitchPreference
+import com.crdroid.sandbox.ui.components.preferenceShape
+import com.crdroid.sandbox.ui.components.rememberClickSound
+import com.crdroid.sandbox.ui.theme.segmented
 import com.android.internal.app.HiddenNotificationInfo
 import com.android.internal.app.IHiddenNotificationListener
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.concurrent.atomic.AtomicReference
 import kotlin.OptIn
 import kotlin.math.roundToInt
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val TAG = "SandboxApp"
 private const val SANDBOX_CONFIG_KEY = "sandbox_config"
-private const val SHEET_HEIGHT_FRACTION = 0.75f
 
 data class AppInfo(
     val packageName: String,
@@ -259,9 +265,8 @@ fun SandboxApp(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
-    val motionScheme = MaterialTheme.motionScheme
 
-    val appsState = rememberAppList(AppFilter.ALL, AppFilter.NO_OVERLAYS, AppFilter.INCLUDE_DUAL_APPS)
+    val appsState = rememberAppList()
     var refreshKey by remember { mutableStateOf(0) }
     val sandboxManager = remember { context.getSystemService(Context.AX_SANDBOX_SERVICE) as? AxSandboxManager }
 
@@ -352,12 +357,7 @@ fun SandboxApp(
         }
     }
 
-    val settingsFlow = rememberSettingsFlow(SettingsType.SECURE)
-    LaunchedEffect(settingsFlow) {
-        settingsFlow.observe(SANDBOX_CONFIG_KEY).collect {
-            reloadApps()
-        }
-    }
+    ObserveSecureSetting(SANDBOX_CONFIG_KEY) { reloadApps() }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -427,217 +427,198 @@ fun SandboxApp(
         }
     }
 
-    if (selectedApp != null) {
-        AppDetailScreen(
-            app = selectedApp!!,
-            onBackClick = { selectedApp = null },
-            onLockToggle = { app ->
-                scope.launch {
-                    toggleAppLock(context, app.packageName, app.userId, !app.isLocked)
-                    reloadApps()
-                }
-            },
-            onHideToggle = { app ->
-                scope.launch {
-                    val nextHideState = !app.isHidden
-                    toggleAppHidden(context, app.packageName, app.userId, nextHideState)
-                    if (nextHideState) {
-                        toggleAppLauncherHidden(context, app.packageName, app.userId, false)
-                        selectedApp = app.copy(isHidden = true, isLauncherHidden = false)
-                    } else {
-                        selectedApp = app.copy(isHidden = false)
+    ProvideIconStyle {
+        if (selectedApp != null) {
+            AppDetailScreen(
+                app = selectedApp!!,
+                onBackClick = { selectedApp = null },
+                onLockToggle = { app ->
+                    scope.launch {
+                        toggleAppLock(context, app.packageName, app.userId, !app.isLocked)
+                        reloadApps()
                     }
-                    reloadApps()
-                }
-            },
-            onLauncherHideToggle = { app ->
-                scope.launch {
-                    val nextLauncherHideState = !app.isLauncherHidden
-                    toggleAppLauncherHidden(context, app.packageName, app.userId, nextLauncherHideState)
-                    if (nextLauncherHideState) {
-                        toggleAppHidden(context, app.packageName, app.userId, false)
-                        selectedApp = app.copy(isLauncherHidden = true, isHidden = false)
-                    } else {
-                        selectedApp = app.copy(isLauncherHidden = false)
+                },
+                onHideToggle = { app ->
+                    scope.launch {
+                        val nextHideState = !app.isHidden
+                        toggleAppHidden(context, app.packageName, app.userId, nextHideState)
+                        if (nextHideState) {
+                            toggleAppLauncherHidden(context, app.packageName, app.userId, false)
+                            selectedApp = app.copy(isHidden = true, isLauncherHidden = false)
+                        } else {
+                            selectedApp = app.copy(isHidden = false)
+                        }
+                        reloadApps()
                     }
-                    reloadApps()
-                }
-            },
-            onSandboxToggle = { app ->
-                scope.launch {
-                    toggleAppSandboxed(context, app.packageName, app.userId, !app.isSandboxed)
-                    reloadApps()
-                }
-            },
-            onLaunch = { app ->
-                launchApp(context, app.packageName, app.userId)
-            },
-            isSecuritySetup = isSecuritySetup
-        )
-    } else {
-        val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+                },
+                onLauncherHideToggle = { app ->
+                    scope.launch {
+                        val nextLauncherHideState = !app.isLauncherHidden
+                        toggleAppLauncherHidden(context, app.packageName, app.userId, nextLauncherHideState)
+                        if (nextLauncherHideState) {
+                            toggleAppHidden(context, app.packageName, app.userId, false)
+                            selectedApp = app.copy(isLauncherHidden = true, isHidden = false)
+                        } else {
+                            selectedApp = app.copy(isLauncherHidden = false)
+                        }
+                        reloadApps()
+                    }
+                },
+                onSandboxToggle = { app ->
+                    scope.launch {
+                        toggleAppSandboxed(context, app.packageName, app.userId, !app.isSandboxed)
+                        reloadApps()
+                    }
+                },
+                onLaunch = { app ->
+                    launchApp(context, app.packageName, app.userId)
+                },
+                isSecuritySetup = isSecuritySetup
+            )
+        } else {
+            val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+            val container = MaterialTheme.colorScheme.surfaceContainer
+            val clickSound = rememberClickSound()
 
-        Scaffold(
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            topBar = {
-                AxionLargeTopAppBar(
-                    title = stringResource(R.string.sandbox_title),
-                    scrollBehavior = scrollBehavior,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    titleContent =
-                        if (isSearchExpanded) {
-                            {
-                                OutlinedTextField(
-                                    value = searchQuery,
-                                    onValueChange = { searchQuery = it },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    placeholder = { Text(stringResource(R.string.search_hint)) },
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = Icons.Default.Search,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    },
-                                    singleLine = true,
-                                    shape = MaterialTheme.shapes.extraLarge,
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
-                                        focusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
-                                        unfocusedBorderColor = Color.Transparent,
-                                        focusedBorderColor = MaterialTheme.colorScheme.primary
-                                    )
+            Scaffold(
+                modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+                containerColor = container,
+                topBar = {
+                    LargeFlexibleTopAppBar(
+                        title = {
+                            if (isSearchExpanded) {
+                                SearchField(
+                                    query = searchQuery,
+                                    onQueryChange = { searchQuery = it },
+                                    placeholder = stringResource(R.string.search_hint),
+                                    modifier = Modifier.padding(end = 8.dp)
+                                )
+                            } else {
+                                Text(
+                                    text = stringResource(R.string.sandbox_title),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
-                        } else null,
-                    actions = {
-                        FilledIconToggleButton(
-                            checked = isSearchExpanded,
-                            onCheckedChange = {
-                                onSearchExpandedChange(it)
-                                if (!it) searchQuery = ""
-                            },
-                            shape = CircleShape,
-                            colors = IconButtonDefaults.filledIconToggleButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceBright,
-                                checkedContainerColor = MaterialTheme.colorScheme.primaryContainer
-                            )
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Search,
-                                contentDescription = stringResource(R.string.action_search)
-                            )
-                        }
-
-                        Box {
-                            FilledIconButton(
-                                onClick = {
-                                    scope.launch { pagerState.animateScrollToPage(1) }
+                        },
+                        actions = {
+                            FilledIconToggleButton(
+                                checked = isSearchExpanded,
+                                onCheckedChange = {
+                                    clickSound()
+                                    onSearchExpandedChange(it)
+                                    if (!it) searchQuery = ""
                                 },
-                                shape = CircleShape,
-                                colors = IconButtonDefaults.filledIconButtonColors(
-                                    containerColor = if (notificationCount > 0)
-                                        MaterialTheme.colorScheme.primaryContainer
-                                    else
-                                        MaterialTheme.colorScheme.surfaceBright
+                                shape = IconButtonDefaults.smallRoundShape,
+                                colors = IconButtonDefaults.filledIconToggleButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             ) {
                                 Icon(
-                                    imageVector = if (notificationCount > 0) Icons.Filled.Notifications else Icons.Outlined.Notifications,
-                                    contentDescription = stringResource(R.string.action_notifications)
+                                    imageVector = if (isSearchExpanded) Icons.Rounded.Close else Icons.Rounded.Search,
+                                    contentDescription = stringResource(R.string.action_search)
                                 )
                             }
 
-                            if (notificationCount > 0) {
-                                Box(
-                                    modifier = Modifier
-                                        .align(Alignment.TopEnd)
-                                        .offset(x = 2.dp, y = (-2).dp)
-                                        .size(18.dp)
-                                        .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.error),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = if (notificationCount > 9) "9+" else notificationCount.toString(),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onError
-                                    )
+                            BadgedBox(
+                                badge = {
+                                    if (notificationCount > 0) {
+                                        Badge(modifier = Modifier.offset(x = (-6).dp, y = 6.dp)) {
+                                            Text(if (notificationCount > 9) "9+" else notificationCount.toString())
+                                        }
+                                    }
                                 }
+                            ) {
+                                SandboxIconButton(
+                                    icon = if (notificationCount > 0) Icons.Rounded.Notifications else Icons.Rounded.NotificationsNone,
+                                    contentDescription = stringResource(R.string.action_notifications),
+                                    onClick = { scope.launch { pagerState.animateScrollToPage(1) } },
+                                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                        containerColor = if (notificationCount > 0)
+                                            MaterialTheme.colorScheme.primaryContainer
+                                        else
+                                            MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        contentColor = if (notificationCount > 0)
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        else
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                )
                             }
-                        }
 
-                        FilledIconButton(
-                            onClick = onSettingsClick,
-                            shape = CircleShape,
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceBright
+                            SandboxIconButton(
+                                icon = Icons.Rounded.Settings,
+                                contentDescription = stringResource(R.string.action_settings),
+                                onClick = onSettingsClick,
+                                modifier = Modifier.padding(end = 4.dp)
                             )
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Settings,
-                                contentDescription = stringResource(R.string.action_settings)
-                            )
-                        }
-                    },
-                )
-            }
-        ) { paddingValues ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = paddingValues.calculateTopPadding())
-            ) {
-                HorizontalPager(
-                    state = pagerState,
-                    userScrollEnabled = !isVaultMultiSelect,
-                    modifier = Modifier.fillMaxSize()
-                ) { page ->
-                    when (page) {
-                        0 -> AppsTab(
-                            apps = filteredApps,
-                            isLoading = isLoading,
-                            onAppClick = { app -> selectedApp = app },
-                            isPrivateAreaExpanded = isPrivateAreaExpanded,
-                            onPrivateAreaExpandChange = onPrivateAreaExpandChange,
-                            onUnlockRequest = onUnlockRequest,
-                            isPrivateUnlocked = isPrivateUnlocked,
-                            isSecuritySetup = isSecuritySetup,
-                            onSetupSecurity = onSetupSecurity
-                        )
-                        1 -> NotificationsTab(
-                            isUnlocked = isPrivateUnlocked,
-                            onUnlockRequest = onUnlockRequest
-                        )
-                        2 -> VaultTab(
-                            isUnlocked = isPrivateUnlocked,
-                            onUnlockRequest = onUnlockRequest,
-                            onPickingFilesChange = onPickingFilesChange,
-                            toolbarState = vaultToolbarState
-                        )
-                    }
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = container,
+                            scrolledContainerColor = container
+                        ),
+                        scrollBehavior = scrollBehavior
+                    )
                 }
-
-                SandboxBottomFloatingBar(
-                    selectedTab = pagerState.currentPage,
-                    onTabSelected = { index ->
-                        scope.launch { pagerState.animateScrollToPage(index) }
-                    },
-                    notificationCount = notificationCount,
-                    showVaultImportFab = isVaultPage && !isVaultMultiSelect,
-                    onVaultImportClick = { vaultToolbarState.triggerImport() },
-                    isVaultMultiSelect = isVaultMultiSelect,
-                    vaultSelectedCount = vaultToolbarState.selectedCount,
-                    onClearVaultSelection = { vaultToolbarState.clearSelection() },
-                    onRestoreVaultSelection = { vaultToolbarState.requestRestore() },
-                    onDeleteVaultSelection = { vaultToolbarState.requestDelete() },
+            ) { paddingValues ->
+                Box(
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .navigationBarsPadding()
-                        .padding(horizontal = 16.dp)
-                        .padding(bottom = 16.dp)
-                )
+                        .fillMaxSize()
+                        .padding(top = paddingValues.calculateTopPadding())
+                ) {
+                    HorizontalPager(
+                        state = pagerState,
+                        userScrollEnabled = !isVaultMultiSelect,
+                        modifier = Modifier.fillMaxSize()
+                    ) { page ->
+                        when (page) {
+                            0 -> AppsTab(
+                                apps = filteredApps,
+                                isLoading = isLoading,
+                                onAppClick = { app -> selectedApp = app },
+                                isPrivateAreaExpanded = isPrivateAreaExpanded,
+                                onPrivateAreaExpandChange = onPrivateAreaExpandChange,
+                                onUnlockRequest = onUnlockRequest,
+                                isPrivateUnlocked = isPrivateUnlocked,
+                                isSecuritySetup = isSecuritySetup,
+                                onSetupSecurity = onSetupSecurity
+                            )
+                            1 -> NotificationsTab(
+                                isUnlocked = isPrivateUnlocked,
+                                onUnlockRequest = onUnlockRequest
+                            )
+                            2 -> VaultTab(
+                                isUnlocked = isPrivateUnlocked,
+                                onUnlockRequest = onUnlockRequest,
+                                onPickingFilesChange = onPickingFilesChange,
+                                toolbarState = vaultToolbarState
+                            )
+                        }
+                    }
+
+                    SandboxBottomFloatingBar(
+                        selectedTab = pagerState.currentPage,
+                        onTabSelected = { index ->
+                            scope.launch { pagerState.animateScrollToPage(index) }
+                        },
+                        notificationCount = notificationCount,
+                        showVaultImportFab = isVaultPage && !isVaultMultiSelect,
+                        onVaultImportClick = { vaultToolbarState.triggerImport() },
+                        isVaultMultiSelect = isVaultMultiSelect,
+                        vaultSelectedCount = vaultToolbarState.selectedCount,
+                        onClearVaultSelection = { vaultToolbarState.clearSelection() },
+                        onRestoreVaultSelection = { vaultToolbarState.requestRestore() },
+                        onDeleteVaultSelection = { vaultToolbarState.requestDelete() },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .navigationBarsPadding()
+                            .padding(horizontal = 16.dp)
+                            .padding(bottom = 16.dp)
+                    )
+                }
             }
         }
     }
@@ -659,6 +640,7 @@ private fun SandboxBottomFloatingBar(
     modifier: Modifier = Modifier
 ) {
     val motionScheme = MaterialTheme.motionScheme
+    val clickSound = rememberClickSound()
     val visibleState = remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         visibleState.value = true
@@ -711,9 +693,12 @@ private fun SandboxBottomFloatingBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {
-                M3EFloatingToolbar(
+                FloatingTabToolbar(
                     selectedTab = selectedTab,
-                    onTabSelected = onTabSelected,
+                    onTabSelected = { index ->
+                        if (index != selectedTab) clickSound()
+                        onTabSelected(index)
+                    },
                     notificationCount = notificationCount
                 )
                 AnimatedVisibility(
@@ -734,17 +719,20 @@ private fun SandboxBottomFloatingBar(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Spacer(modifier = Modifier.width(12.dp))
                         FloatingActionButton(
-                            onClick = onVaultImportClick,
+                            onClick = {
+                                clickSound()
+                                onVaultImportClick()
+                            },
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             shape = MaterialTheme.shapes.large,
                             elevation = FloatingActionButtonDefaults.elevation(
-                                defaultElevation = 2.dp,
-                                pressedElevation = 4.dp
+                                defaultElevation = 3.dp,
+                                pressedElevation = 6.dp
                             )
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Add,
+                                imageVector = Icons.Rounded.Add,
                                 contentDescription = stringResource(R.string.action_import_vault)
                             )
                         }
@@ -766,8 +754,8 @@ private fun VaultSelectionFloatingToolbar(
 ) {
     Surface(
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceBright,
-        shadowElevation = 2.dp,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        shadowElevation = 3.dp,
         modifier = modifier.height(64.dp)
     ) {
         Row(
@@ -777,20 +765,16 @@ private fun VaultSelectionFloatingToolbar(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            FilledTonalIconButton(
+            SandboxIconButton(
+                icon = Icons.Rounded.Close,
+                contentDescription = stringResource(R.string.action_cancel),
                 onClick = onClearSelection,
-                shape = CircleShape,
                 colors = IconButtonDefaults.filledTonalIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    containerColor = MaterialTheme.colorScheme.surfaceBright,
                     contentColor = MaterialTheme.colorScheme.onSurface
                 ),
                 modifier = Modifier.size(48.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Close,
-                    contentDescription = stringResource(R.string.action_cancel)
-                )
-            }
+            )
 
             Text(
                 text = selectedCount.toString(),
@@ -800,64 +784,35 @@ private fun VaultSelectionFloatingToolbar(
                 modifier = Modifier.padding(horizontal = 6.dp)
             )
 
-            Box(
-                modifier = Modifier
-                    .width(1.dp)
-                    .height(24.dp)
-                    .background(MaterialTheme.colorScheme.outlineVariant)
-            )
-
-            FilledTonalButton(
+            SandboxTonalButton(
+                text = stringResource(R.string.action_restore),
+                icon = Icons.Rounded.Restore,
                 onClick = onRestoreClick,
-                shape = CircleShape,
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp),
                 colors = ButtonDefaults.filledTonalButtonColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 ),
-                modifier = Modifier.height(44.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Restore,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = stringResource(R.string.action_restore),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+                modifier = Modifier.height(48.dp)
+            )
 
-            FilledTonalButton(
+            SandboxTonalButton(
+                text = stringResource(R.string.action_delete),
+                icon = Icons.Rounded.Delete,
                 onClick = onDeleteClick,
-                shape = CircleShape,
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp),
                 colors = ButtonDefaults.filledTonalButtonColors(
                     containerColor = MaterialTheme.colorScheme.errorContainer,
                     contentColor = MaterialTheme.colorScheme.onErrorContainer
                 ),
-                modifier = Modifier.height(44.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = stringResource(R.string.action_delete),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+                modifier = Modifier.height(48.dp)
+            )
         }
     }
 }
 
 @Composable
-private fun M3EFloatingToolbar(
+private fun FloatingTabToolbar(
     selectedTab: Int,
     onTabSelected: (Int) -> Unit,
     notificationCount: Int,
@@ -865,33 +820,32 @@ private fun M3EFloatingToolbar(
 ) {
     Surface(
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceBright,
-        shadowElevation = 2.dp,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        shadowElevation = 3.dp,
         modifier = modifier.height(64.dp)
     ) {
         Row(
-            modifier = Modifier
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+            modifier = Modifier.padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            M3EFloatingToolbarItem(
+            FloatingTabItem(
                 selected = selectedTab == 0,
                 onClick = { onTabSelected(0) },
-                icon = if (selectedTab == 0) Icons.Filled.Apps else Icons.Outlined.Apps,
+                icon = Icons.Rounded.Apps,
                 contentDescription = stringResource(R.string.tab_apps)
             )
-            M3EFloatingToolbarItem(
+            FloatingTabItem(
                 selected = selectedTab == 1,
                 onClick = { onTabSelected(1) },
-                icon = if (selectedTab == 1) Icons.Filled.Notifications else Icons.Outlined.Notifications,
+                icon = Icons.Rounded.Notifications,
                 contentDescription = stringResource(R.string.tab_notifications),
                 badgeCount = notificationCount
             )
-            M3EFloatingToolbarItem(
+            FloatingTabItem(
                 selected = selectedTab == 2,
                 onClick = { onTabSelected(2) },
-                icon = if (selectedTab == 2) Icons.Filled.FolderOpen else Icons.Outlined.FolderOpen,
+                icon = Icons.Rounded.FolderOpen,
                 contentDescription = stringResource(R.string.tab_vault)
             )
         }
@@ -899,71 +853,59 @@ private fun M3EFloatingToolbar(
 }
 
 @Composable
-private fun M3EFloatingToolbarItem(
+private fun FloatingTabItem(
     selected: Boolean,
     onClick: () -> Unit,
     icon: ImageVector,
     contentDescription: String,
     badgeCount: Int = 0
 ) {
-    val scale by animateFloatAsState(
-        targetValue = if (selected) 1.08f else 1.0f,
+    val width by animateFloatAsState(
+        targetValue = if (selected) 64f else 48f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMedium
         ),
-        label = "m3eButtonScale"
+        label = "tabItemWidth"
     )
-
     val containerColor by animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
         animationSpec = spring(stiffness = Spring.StiffnessMedium),
-        label = "m3eButtonContainerColor"
+        label = "tabItemContainer"
     )
-
     val contentColor by animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
         animationSpec = spring(stiffness = Spring.StiffnessMedium),
-        label = "m3eButtonContentColor"
+        label = "tabItemContent"
     )
 
     Box(
         modifier = Modifier
-            .size(48.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
+            .height(48.dp)
+            .width(width.dp)
             .clip(CircleShape)
             .background(containerColor)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Box {
+        BadgedBox(
+            badge = {
+                if (badgeCount > 0) {
+                    Badge(
+                        containerColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.error,
+                        contentColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onError
+                    ) {
+                        Text(if (badgeCount > 9) "9+" else badgeCount.toString())
+                    }
+                }
+            }
+        ) {
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
                 tint = contentColor,
                 modifier = Modifier.size(24.dp)
             )
-
-            if (badgeCount > 0) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .offset(x = 6.dp, y = (-4).dp)
-                        .size(if (badgeCount > 9) 16.dp else 14.dp)
-                        .clip(CircleShape)
-                        .background(if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.error),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = if (badgeCount > 9) "9+" else badgeCount.toString(),
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
-                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onError
-                    )
-                }
-            }
         }
     }
 }
@@ -976,8 +918,7 @@ private fun SandboxOptionsDropdown(
     onSandboxToggle: (AppInfo) -> Unit
 ) {
     val scope = rememberCoroutineScope()
-    val accentColor = MaterialTheme.colorScheme.secondary
-    var expanded by rememberSaveable { mutableStateOf(app.isSandboxed) }
+    val expanded by rememberSaveable { mutableStateOf(app.isSandboxed) }
 
     var restrictInternet by remember(app.packageName, app.userId) {
         val gids = sandboxManager?.getRestrictedGids(app.packageName, app.userId)
@@ -1003,6 +944,7 @@ private fun SandboxOptionsDropdown(
             SwitchPreference(
                 title = stringResource(R.string.action_isolate),
                 summary = stringResource(R.string.isolate_app_description),
+                icon = Icons.Rounded.Shield,
                 checked = app.isSandboxed,
                 onCheckedChange = { onSandboxToggle(app) },
             )
@@ -1011,6 +953,7 @@ private fun SandboxOptionsDropdown(
             SwitchPreference(
                 title = stringResource(R.string.restrict_internet_title),
                 summary = stringResource(R.string.restrict_internet_description),
+                icon = Icons.Rounded.PublicOff,
                 checked = restrictInternet,
                 onCheckedChange = {
                     if (sandboxManager == null) return@SwitchPreference
@@ -1034,6 +977,7 @@ private fun SandboxOptionsDropdown(
             SwitchPreference(
                 title = stringResource(R.string.restrict_storage_title),
                 summary = stringResource(R.string.restrict_storage_description),
+                icon = Icons.Rounded.FolderOff,
                 checked = restrictStorage,
                 onCheckedChange = {
                     if (sandboxManager == null) return@SwitchPreference
@@ -1059,6 +1003,7 @@ private fun SandboxOptionsDropdown(
             SwitchPreference(
                 title = stringResource(R.string.data_isolation_title),
                 summary = stringResource(R.string.data_isolation_description),
+                icon = Icons.Rounded.EnhancedEncryption,
                 checked = dataIsolation,
                 onCheckedChange = {
                     if (sandboxManager == null) return@SwitchPreference
@@ -1076,20 +1021,23 @@ private fun SandboxOptionsDropdown(
 private data class SpoofSettingEntry(
     val key: String,
     val titleRes: Int,
-    val descriptionRes: Int
+    val descriptionRes: Int,
+    val icon: ImageVector
 )
 
 private val SPOOF_SETTINGS = listOf(
     SpoofSettingEntry("adb_enabled",
-            R.string.spoof_adb_enabled, R.string.spoof_adb_enabled_description),
+            R.string.spoof_adb_enabled, R.string.spoof_adb_enabled_description, Icons.Rounded.Adb),
     SpoofSettingEntry("development_settings_enabled",
-            R.string.spoof_dev_settings_enabled, R.string.spoof_dev_settings_enabled_description),
+            R.string.spoof_dev_settings_enabled, R.string.spoof_dev_settings_enabled_description,
+            Icons.Rounded.DeveloperMode),
     SpoofSettingEntry("adb_wifi_enabled",
-            R.string.spoof_adb_wifi_enabled, R.string.spoof_adb_wifi_enabled_description),
+            R.string.spoof_adb_wifi_enabled, R.string.spoof_adb_wifi_enabled_description, Icons.Rounded.Wifi),
     SpoofSettingEntry("package_verifier_user_consent",
-            R.string.spoof_package_verifier, R.string.spoof_package_verifier_description),
+            R.string.spoof_package_verifier, R.string.spoof_package_verifier_description,
+            Icons.Rounded.VerifiedUser),
     SpoofSettingEntry("verify_apps_over_usb",
-            R.string.spoof_verify_apps_usb, R.string.spoof_verify_apps_usb_description)
+            R.string.spoof_verify_apps_usb, R.string.spoof_verify_apps_usb_description, Icons.Rounded.Usb)
 )
 
 private val SPOOF_ACCESSIBILITY_KEYS = listOf(
@@ -1107,8 +1055,6 @@ private fun SpoofSettingsDropdown(
     if (sandboxManager == null) return
 
     val scope = rememberCoroutineScope()
-    val accentColor = MaterialTheme.colorScheme.tertiary
-    var expanded by rememberSaveable { mutableStateOf(false) }
 
     val enabledSettings = remember(app.packageName, app.userId) {
         mutableStateMapOf<String, Boolean>().apply {
@@ -1122,12 +1068,10 @@ private fun SpoofSettingsDropdown(
         }
     }
 
-    val hasAnyEnabled by remember { derivedStateOf { enabledSettings.values.any { it } } }
-
     PreferenceGroup(
         title = stringResource(R.string.spoof_settings_title),
         collapsible = true,
-        initiallyExpanded = expanded,
+        initiallyExpanded = false,
     ) {
         SPOOF_SETTINGS.forEach { entry ->
             item {
@@ -1135,6 +1079,7 @@ private fun SpoofSettingsDropdown(
                 SwitchPreference(
                     title = stringResource(entry.titleRes),
                     summary = stringResource(entry.descriptionRes),
+                    icon = entry.icon,
                     checked = isEnabled,
                     onCheckedChange = {
                         val newValue = !isEnabled
@@ -1152,6 +1097,7 @@ private fun SpoofSettingsDropdown(
             SwitchPreference(
                 title = stringResource(R.string.spoof_accessibility),
                 summary = stringResource(R.string.spoof_accessibility_description),
+                icon = Icons.Rounded.Accessibility,
                 checked = accessibilityEnabled,
                 onCheckedChange = {
                     val newValue = !accessibilityEnabled
@@ -1187,6 +1133,7 @@ private fun HideSettingsDropdown(
                 title = stringResource(R.string.hide_app_title),
                 summary = if (app.isHidden) stringResource(R.string.hide_app_description_on)
                 else stringResource(R.string.hide_app_description_off),
+                icon = Icons.Rounded.VisibilityOff,
                 checked = app.isHidden,
                 onCheckedChange = { onHideToggle(app) },
             )
@@ -1196,11 +1143,41 @@ private fun HideSettingsDropdown(
                 title = stringResource(R.string.hide_from_launcher_title),
                 summary = if (app.isLauncherHidden) stringResource(R.string.hide_from_launcher_description_on)
                 else stringResource(R.string.hide_from_launcher_description_off),
+                icon = Icons.Rounded.HideSource,
                 checked = app.isLauncherHidden,
                 onCheckedChange = { onLauncherHideToggle(app) },
             )
         }
     }
+}
+
+@Composable
+private fun AppHeader(
+    app: AppInfo,
+    onLaunch: (AppInfo) -> Unit
+) {
+    BasePreference(
+        title = app.label,
+        summary = app.packageName,
+        leading = {
+            Image(
+                painter = app.iconPainter,
+                contentDescription = app.label,
+                modifier = Modifier.size(48.dp)
+            )
+        },
+        widget = {
+            SandboxIconButton(
+                icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                contentDescription = stringResource(R.string.action_launch),
+                onClick = { onLaunch(app) },
+                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            )
+        }
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -1215,52 +1192,17 @@ fun AppDetailScreen(
     onLaunch: (AppInfo) -> Unit,
     isSecuritySetup: Boolean = false
 ) {
-    AxionScaffold(
+    val context = LocalContext.current
+    val sandboxManager = remember {
+        context.getSystemService(android.app.AxSandboxManager::class.java)
+    }
+
+    SettingsScaffold(
         title = app.label,
-        onBackClick = onBackClick,
-        collapsedByDefault = false,
-        actions = {
-            FilledTonalIconButton(onClick = { onLaunch(app) }) {
-                Icon(
-                    imageVector = Icons.Default.OpenInNew,
-                    contentDescription = stringResource(R.string.action_launch)
-                )
-            }
-        },
+        onBack = onBackClick,
     ) { paddingValues ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            item {
-                Box(
-                    modifier = Modifier
-                        .size(96.dp)
-                        .clip(MaterialTheme.shapes.extraLarge)
-                        .background(MaterialTheme.colorScheme.surfaceBright),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = app.iconPainter,
-                        contentDescription = app.label,
-                        modifier = Modifier.size(80.dp)
-                    )
-                }
-            }
-
-            item {
-                Text(
-                    text = app.packageName,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            item { Spacer(modifier = Modifier.height(8.dp)) }
+        SettingsList(paddingValues) {
+            item { AppHeader(app = app, onLaunch = onLaunch) }
 
             if (isSecuritySetup) {
                 item {
@@ -1269,9 +1211,9 @@ fun AppDetailScreen(
                             SwitchPreference(
                                 title = stringResource(R.string.lock_app_title),
                                 summary = stringResource(R.string.lock_app_description),
+                                icon = if (app.isLocked) Icons.Rounded.Lock else Icons.Rounded.LockOpen,
                                 checked = app.isLocked,
                                 onCheckedChange = { onLockToggle(app) },
-                                icon = if (app.isLocked) Icons.Filled.Lock else Icons.Outlined.Lock,
                             )
                         }
                     }
@@ -1287,10 +1229,6 @@ fun AppDetailScreen(
             }
 
             item {
-                val context = LocalContext.current
-                val sandboxManager = remember {
-                    context.getSystemService(android.app.AxSandboxManager::class.java)
-                }
                 SandboxOptionsDropdown(
                     app = app,
                     sandboxManager = sandboxManager,
@@ -1299,17 +1237,11 @@ fun AppDetailScreen(
             }
 
             item {
-                val context = LocalContext.current
-                val sandboxManager = remember {
-                    context.getSystemService(android.app.AxSandboxManager::class.java)
-                }
                 SpoofSettingsDropdown(
                     app = app,
                     sandboxManager = sandboxManager
                 )
             }
-
-            item { Spacer(modifier = Modifier.height(32.dp)) }
         }
     }
 }
@@ -1329,6 +1261,7 @@ fun AppsTab(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val clickSound = rememberClickSound()
     var selectedApp by remember { mutableStateOf<AppInfo?>(null) }
     var showBottomSheet by remember { mutableStateOf(false) }
     var showSystemApps by rememberSaveable { mutableStateOf(false) }
@@ -1385,11 +1318,14 @@ fun AppsTab(
         selectedApp = null
     }
 
+    val openSheet: (AppInfo) -> Unit = { app ->
+        clickSound()
+        selectedApp = app
+        showBottomSheet = true
+    }
+
     if (showBottomSheet && selectedApp != null) {
-        BottomSheetDialog(
-            onDismiss = onSheetDismiss,
-            heightFraction = SHEET_HEIGHT_FRACTION,
-        ) {
+        SandboxBottomSheet(onDismiss = onSheetDismiss) {
             AppQuickActionsSheet(
                 app = selectedApp!!,
                 onLockToggle = onLockToggle,
@@ -1410,25 +1346,13 @@ fun AppsTab(
             LoadingIndicator()
         }
     } else if (apps.isEmpty()) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(
-                    imageVector = Icons.Outlined.Apps,
-                    contentDescription = null,
-                    modifier = Modifier.size(64.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    stringResource(R.string.no_apps_found),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+        EmptyState(
+            icon = Icons.Rounded.Apps,
+            title = stringResource(R.string.no_apps_found),
+            description = null,
+            iconContainer = MaterialTheme.colorScheme.surfaceContainerHighest,
+            iconTint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     } else {
         val scrollState = rememberScrollState()
         Column(
@@ -1436,136 +1360,195 @@ fun AppsTab(
                 .fillMaxSize()
                 .verticalScroll(scrollState)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             if (!isSecuritySetup) {
-                PreferenceGroup(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp)
-                ) {
+                PreferenceGroup {
                     item {
                         ClickablePreference(
                             title = stringResource(R.string.setup_private_apps_title),
                             summary = stringResource(R.string.setup_private_apps_description),
-                            icon = Icons.Filled.Lock,
+                            icon = Icons.Rounded.Lock,
                             onClick = onSetupSecurity
                         )
                     }
                 }
             } else if (privateApps.isNotEmpty()) {
-                CollapsibleSectionHeader(
-                    icon = if (effectiveExpanded) Icons.Filled.LockOpen else Icons.Filled.Lock,
-                    title = stringResource(R.string.section_private_apps),
-                    count = privateApps.size,
-                    color = MaterialTheme.colorScheme.primary,
+                PrivateAppsSection(
+                    apps = privateApps,
                     isExpanded = effectiveExpanded,
                     onExpandChange = { wantExpand ->
+                        clickSound()
                         if (wantExpand && !isPrivateUnlocked) {
                             onUnlockRequest()
                         } else {
                             onPrivateAreaExpandChange(wantExpand)
                         }
-                    }
+                    },
+                    onAppClick = openSheet
                 )
-
-                if (effectiveExpanded) {
-                    NonLazyAppGrid(
-                        apps = privateApps,
-                        keyPrefix = "private",
-                        onAppClick = { app ->
-                            selectedApp = app
-                            showBottomSheet = true
-                        }
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
             }
 
             if (sandboxedApps.isNotEmpty()) {
-                SectionHeader(
-                    icon = Icons.Filled.Security,
+                AppGridSection(
                     title = stringResource(R.string.section_isolated_apps),
-                    count = sandboxedApps.size,
-                    color = MaterialTheme.colorScheme.secondary
-                )
-
-                NonLazyAppGrid(
                     apps = sandboxedApps,
                     keyPrefix = "sandboxed",
-                    onAppClick = { app ->
-                        selectedApp = app
-                        showBottomSheet = true
-                    }
+                    onAppClick = openSheet
                 )
-
-                Spacer(modifier = Modifier.height(8.dp))
             }
 
-            SectionHeader(
-                icon = Icons.Filled.Apps,
+            AppGridSection(
                 title = stringResource(R.string.section_all_apps),
-                count = regularApps.size,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                apps = regularApps,
+                keyPrefix = "regular",
+                onAppClick = openSheet,
                 trailing = {
                     FilterChip(
                         selected = showSystemApps,
-                        onClick = { showSystemApps = !showSystemApps },
-                        label = {
-                            Text(
-                                text = stringResource(R.string.show_system_apps),
-                                style = MaterialTheme.typography.labelSmall
-                            )
+                        onClick = {
+                            clickSound()
+                            showSystemApps = !showSystemApps
                         },
+                        label = { Text(stringResource(R.string.show_system_apps)) },
                         leadingIcon = if (showSystemApps) {
                             {
                                 Icon(
-                                    imageVector = Icons.Default.Check,
+                                    imageVector = Icons.Rounded.Check,
                                     contentDescription = null,
-                                    modifier = Modifier.size(14.dp)
+                                    modifier = Modifier.size(FilterChipDefaults.IconSize)
                                 )
                             }
                         } else null,
+                        shape = CircleShape,
                         colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceBright,
                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
                         ),
-                        modifier = Modifier.height(28.dp)
+                        border = null
                     )
                 }
             )
 
-            NonLazyAppGrid(
-                apps = regularApps,
-                keyPrefix = "regular",
-                onAppClick = { app ->
-                    selectedApp = app
-                    showBottomSheet = true
-                }
-            )
-
-            if (showSystemApps && systemApps.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(16.dp))
-                SectionHeader(
-                    icon = Icons.Default.Security,
+            AnimatedVisibility(
+                visible = showSystemApps && systemApps.isNotEmpty(),
+                enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                    fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                exit = shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec()) +
+                    fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())
+            ) {
+                AppGridSection(
                     title = stringResource(R.string.show_system_apps),
-                    count = systemApps.size,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
-
-                NonLazyAppGrid(
                     apps = systemApps,
                     keyPrefix = "system",
-                    onAppClick = { app ->
-                        selectedApp = app
-                        showBottomSheet = true
-                    }
+                    onAppClick = openSheet
                 )
             }
 
-            Spacer(modifier = Modifier.height(100.dp))
+            Spacer(modifier = Modifier.height(88.dp))
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun AppGridSection(
+    title: String,
+    apps: List<AppInfo>,
+    keyPrefix: String,
+    onAppClick: (AppInfo) -> Unit,
+    trailing: (@Composable () -> Unit)? = null
+) {
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            PreferenceGroupTitle(title)
+            CountChip(
+                count = apps.size,
+                modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+            )
+            Spacer(Modifier.weight(1f))
+            trailing?.invoke()
+        }
+        if (apps.isNotEmpty()) {
+            Surface(
+                shape = MaterialTheme.shapes.largeIncreased,
+                color = MaterialTheme.colorScheme.surfaceBright,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                NonLazyAppGrid(
+                    apps = apps,
+                    keyPrefix = keyPrefix,
+                    onAppClick = onAppClick,
+                    modifier = Modifier.padding(8.dp)
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun PrivateAppsSection(
+    apps: List<AppInfo>,
+    isExpanded: Boolean,
+    onExpandChange: (Boolean) -> Unit,
+    onAppClick: (AppInfo) -> Unit
+) {
+    val motionScheme = MaterialTheme.motionScheme
+    val rotation by animateFloatAsState(
+        targetValue = if (isExpanded) 180f else 0f,
+        animationSpec = motionScheme.defaultSpatialSpec(),
+        label = "privateChevron"
+    )
+
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        ProvidePosition(if (isExpanded) PreferencePosition.Top else PreferencePosition.Single) {
+            BasePreference(
+                title = stringResource(R.string.section_private_apps),
+                icon = if (isExpanded) Icons.Rounded.LockOpen else Icons.Rounded.Lock,
+                modifier = Modifier.clickable { onExpandChange(!isExpanded) },
+                widget = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CountChip(
+                            count = apps.size,
+                            container = MaterialTheme.colorScheme.primaryContainer,
+                            content = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Icon(
+                            imageVector = Icons.Rounded.ExpandMore,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.graphicsLayer { rotationZ = rotation }
+                        )
+                    }
+                }
+            )
+        }
+        AnimatedVisibility(
+            visible = isExpanded,
+            enter = expandVertically(motionScheme.defaultSpatialSpec()) + fadeIn(motionScheme.defaultEffectsSpec()),
+            exit = shrinkVertically(motionScheme.fastSpatialSpec()) + fadeOut(motionScheme.fastEffectsSpec())
+        ) {
+            Surface(
+                shape = preferenceShape(PreferencePosition.Bottom),
+                color = MaterialTheme.colorScheme.surfaceBright,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                NonLazyAppGrid(
+                    apps = apps,
+                    keyPrefix = "private",
+                    onAppClick = onAppClick,
+                    modifier = Modifier.padding(8.dp)
+                )
+            }
         }
     }
 }
@@ -1576,7 +1559,7 @@ private fun NonLazyAppGrid(
     modifier: Modifier = Modifier,
     columns: Int = 4,
     horizontalSpacing: Dp = 4.dp,
-    verticalSpacing: Dp = 8.dp,
+    verticalSpacing: Dp = 4.dp,
     keyPrefix: String = "",
     onAppClick: (AppInfo) -> Unit
 ) {
@@ -1611,124 +1594,6 @@ private fun NonLazyAppGrid(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun SectionHeader(
-    icon: ImageVector,
-    title: String,
-    count: Int,
-    color: Color,
-    trailing: (@Composable () -> Unit)? = null
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = color,
-            modifier = Modifier.size(18.dp)
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelLargeEmphasized,
-                color = color
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = "($count)",
-                style = MaterialTheme.typography.bodySmall,
-                color = color.copy(alpha = 0.7f)
-            )
-        }
-        if (trailing != null) {
-            Spacer(modifier = Modifier.width(12.dp))
-            trailing()
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun CollapsibleSectionHeader(
-    icon: ImageVector,
-    title: String,
-    count: Int,
-    color: Color,
-    isExpanded: Boolean,
-    onExpandChange: (Boolean) -> Unit
-) {
-    val motionScheme = MaterialTheme.motionScheme
-    val rotationAngle by animateFloatAsState(
-        targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = motionScheme.defaultSpatialSpec(),
-        label = "chevron"
-    )
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .clickable { onExpandChange(!isExpanded) }
-            .padding(horizontal = 8.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(32.dp)
-                .clip(CircleShape)
-                .background(color.copy(alpha = 0.12f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = color,
-                modifier = Modifier.size(18.dp)
-            )
-        }
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLargeEmphasized,
-            color = color,
-            modifier = Modifier.weight(1f)
-        )
-        Row(
-            modifier = Modifier
-                .wrapContentSize()
-                .clip(CircleShape)
-                .background(color.copy(alpha = 0.12f)),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = "$count",
-                style = MaterialTheme.typography.labelMedium,
-                color = color.copy(alpha = 0.7f)
-            )
-            Spacer(modifier = Modifier.width(2.dp))
-            Icon(
-                imageVector = Icons.Filled.ExpandMore,
-                contentDescription = if (isExpanded) "Collapse" else "Expand",
-                tint = color,
-                modifier = Modifier
-                    .size(20.dp)
-                    .graphicsLayer { rotationZ = rotationAngle }
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-        }
-    }
-}
-
 @Composable
 private fun AppGridItem(
     app: AppInfo,
@@ -1739,19 +1604,18 @@ private fun AppGridItem(
     val secondaryColor = MaterialTheme.colorScheme.secondary
     val protectionStates = remember(app.isLocked, app.isHidden, app.isSandboxed, primaryColor, tertiaryColor, secondaryColor) {
         listOfNotNull(
-            if (app.isLocked) Pair(Icons.Filled.Lock, primaryColor) else null,
-            if (app.isHidden) Pair(Icons.Filled.VisibilityOff, tertiaryColor) else null,
-            if (app.isSandboxed) Pair(Icons.Filled.Security, secondaryColor) else null
+            if (app.isLocked) Pair(Icons.Rounded.Lock, primaryColor) else null,
+            if (app.isHidden) Pair(Icons.Rounded.VisibilityOff, tertiaryColor) else null,
+            if (app.isSandboxed) Pair(Icons.Rounded.Shield, secondaryColor) else null
         )
     }
-    val hasAnyProtection = protectionStates.isNotEmpty()
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
             .clickable(onClick = onClick)
-            .padding(8.dp),
+            .padding(horizontal = 4.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box {
@@ -1761,63 +1625,69 @@ private fun AppGridItem(
                 modifier = Modifier.size(52.dp)
             )
 
-            if (hasAnyProtection) {
-                if (protectionStates.size == 1) {
-                    val (badgeIcon, badgeColor) = protectionStates[0]
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .size(16.dp)
-                            .clip(CircleShape)
-                            .background(badgeColor),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = badgeIcon,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(10.dp)
+            if (protectionStates.size == 1) {
+                val (badgeIcon, badgeColor) = protectionStates[0]
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .offset(x = 2.dp, y = 2.dp)
+                        .size(20.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceBright)
+                        .padding(2.dp)
+                        .clip(CircleShape)
+                        .background(badgeColor),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = badgeIcon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.surfaceBright,
+                        modifier = Modifier.size(11.dp)
+                    )
+                }
+            } else if (protectionStates.size > 1) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .offset(x = 2.dp, y = 2.dp)
+                        .size(20.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceBright)
+                        .padding(2.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "${protectionStates.size}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .offset(x = 2.dp, y = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy((-2).dp)
+                ) {
+                    protectionStates.take(3).forEach { (_, color) ->
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(color)
                         )
-                    }
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .size(18.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "${protectionStates.size}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
-                    Row(
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .offset(x = 4.dp, y = 2.dp),
-                        horizontalArrangement = Arrangement.spacedBy((-2).dp)
-                    ) {
-                        protectionStates.take(3).forEachIndexed { _, (_, color) ->
-                            Box(
-                                modifier = Modifier
-                                    .size(6.dp)
-                                    .clip(CircleShape)
-                                    .background(color)
-                            )
-                        }
                     }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
         Text(
             text = app.label,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.labelMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             color = MaterialTheme.colorScheme.onSurface
@@ -1843,43 +1713,19 @@ private fun AppQuickActionsSheet(
 
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item {
-            PreferenceGroup {
-                item {
-                    BasePreference(
-                        title = app.label,
-                        summary = app.packageName,
-                        customIcon = {
-                            Image(
-                                painter = app.iconPainter,
-                                contentDescription = app.label,
-                                modifier = Modifier.size(40.dp)
-                            )
-                        },
-                        widget = {
-                            FilledTonalIconButton(onClick = { onLaunch(app) }) {
-                                Icon(
-                                    imageVector = Icons.Default.OpenInNew,
-                                    contentDescription = stringResource(R.string.action_launch)
-                                )
-                            }
-                        }
-                    )
-                }
-            }
-        }
+        item { AppHeader(app = app, onLaunch = onLaunch) }
 
         item {
             PreferenceGroup {
                 item {
                     SwitchPreference(
                         title = stringResource(R.string.action_lock),
+                        icon = if (app.isLocked) Icons.Rounded.Lock else Icons.Rounded.LockOpen,
                         checked = app.isLocked,
                         onCheckedChange = { onLockToggle(app) },
-                        icon = if (app.isLocked) Icons.Filled.Lock else Icons.Outlined.Lock,
                     )
                 }
             }
@@ -1893,21 +1739,21 @@ private fun AppQuickActionsSheet(
             )
         }
 
-            item {
-                SandboxOptionsDropdown(
-                    app = app,
-                    sandboxManager = sandboxManager,
-                    onSandboxToggle = onSandboxToggle
-                )
-            }
-
-            item {
-                SpoofSettingsDropdown(
-                    app = app,
-                    sandboxManager = sandboxManager
-                )
-            }
+        item {
+            SandboxOptionsDropdown(
+                app = app,
+                sandboxManager = sandboxManager,
+                onSandboxToggle = onSandboxToggle
+            )
         }
+
+        item {
+            SpoofSettingsDropdown(
+                app = app,
+                sandboxManager = sandboxManager
+            )
+        }
+    }
 }
 
 data class HiddenNotification(
@@ -1928,62 +1774,19 @@ fun NotificationsTab(
     onUnlockRequest: () -> Unit = {}
 ) {
     if (!isUnlocked) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(32.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(96.dp)
-                        .clip(MaterialTheme.shapes.extraLarge)
-                        .background(MaterialTheme.colorScheme.surfaceBright),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Lock,
-                        contentDescription = null,
-                        modifier = Modifier.size(48.dp),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Text(
-                    text = stringResource(R.string.notifications_locked_title),
-                    style = MaterialTheme.typography.titleMediumEmphasized,
-                    color = MaterialTheme.colorScheme.onSurface
+        EmptyState(
+            icon = Icons.Rounded.Lock,
+            title = stringResource(R.string.notifications_locked_title),
+            description = stringResource(R.string.notifications_locked_description),
+            modifier = Modifier.padding(bottom = 80.dp),
+            action = {
+                SandboxTonalButton(
+                    text = stringResource(R.string.action_unlock),
+                    icon = Icons.Rounded.LockOpen,
+                    onClick = onUnlockRequest
                 )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = stringResource(R.string.notifications_locked_description),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                FilledTonalButton(
-                    onClick = onUnlockRequest,
-                    shape = MaterialTheme.shapes.extraLarge
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.LockOpen,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.action_unlock))
-                }
             }
-        }
+        )
         return
     }
 
@@ -2061,56 +1864,23 @@ fun NotificationsTab(
     }
 
     if (notifications.isEmpty()) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(32.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(96.dp)
-                        .clip(MaterialTheme.shapes.extraLarge)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Notifications,
-                        contentDescription = null,
-                        modifier = Modifier.size(48.dp),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Text(
-                    text = stringResource(R.string.no_private_notifications_title),
-                    style = MaterialTheme.typography.titleMediumEmphasized,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = stringResource(R.string.no_private_notifications_description),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+        EmptyState(
+            icon = Icons.Rounded.NotificationsNone,
+            title = stringResource(R.string.no_private_notifications_title),
+            description = stringResource(R.string.no_private_notifications_description),
+            modifier = Modifier.padding(bottom = 80.dp)
+        )
     } else {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 100.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 100.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            items(notifications, key = { it.key }) { notification ->
+            itemsIndexed(notifications, key = { _, item -> item.key }) { index, notification ->
                 NotificationItem(
                     notification = notification,
+                    first = index == 0,
+                    last = index == notifications.lastIndex,
                     onLaunch = {
                         try {
                             notification.contentIntent?.send()
@@ -2128,21 +1898,27 @@ fun NotificationsTab(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun NotificationItem(
     notification: HiddenNotification,
+    first: Boolean,
+    last: Boolean,
     onLaunch: () -> Unit = {},
     onDismiss: () -> Unit = {}
 ) {
+    val clickSound = rememberClickSound()
     Surface(
         color = MaterialTheme.colorScheme.surfaceBright,
-        shape = MaterialTheme.shapes.extraLarge,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onLaunch)
+        shape = MaterialTheme.shapes.segmented(first, last),
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier
+                .clickable {
+                    clickSound()
+                    onLaunch()
+                }
                 .padding(16.dp)
                 .fillMaxWidth()
         ) {
@@ -2150,33 +1926,26 @@ private fun NotificationItem(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top
             ) {
-                if (notification.icon != null) {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(MaterialTheme.shapes.medium)
-                            .background(MaterialTheme.colorScheme.secondaryContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.secondaryContainer),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (notification.icon != null) {
                         Icon(
                             painter = rememberDrawablePainter(notification.icon),
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp)
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.size(22.dp)
                         )
-                    }
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(MaterialTheme.shapes.medium)
-                            .background(MaterialTheme.colorScheme.secondaryContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
+                    } else {
                         Icon(
-                            imageVector = Icons.Default.Notifications,
+                            imageVector = Icons.Rounded.Notifications,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.size(22.dp)
                         )
                     }
                 }
@@ -2186,26 +1955,26 @@ private fun NotificationItem(
                 Column(modifier = Modifier.weight(1f)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = notification.title ?: notification.packageName,
-                            style = MaterialTheme.typography.titleSmall,
+                            style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f)
                         )
-
+                        Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(notification.timestamp)),
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
                     if (!notification.text.isNullOrEmpty()) {
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = notification.text,
                             style = MaterialTheme.typography.bodyMedium,
@@ -2220,24 +1989,17 @@ private fun NotificationItem(
             Spacer(modifier = Modifier.height(12.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                androidx.compose.material3.TextButton(onClick = onDismiss) {
+                SandboxTextButton(onClick = onDismiss) {
                     Text(stringResource(R.string.action_dismiss))
                 }
-                Spacer(modifier = Modifier.width(8.dp))
-                FilledTonalButton(
-                    onClick = onLaunch,
-                    shape = MaterialTheme.shapes.large
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.OpenInNew,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(stringResource(R.string.action_open))
-                }
+                SandboxTonalButton(
+                    text = stringResource(R.string.action_open),
+                    icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                    onClick = onLaunch
+                )
             }
         }
     }

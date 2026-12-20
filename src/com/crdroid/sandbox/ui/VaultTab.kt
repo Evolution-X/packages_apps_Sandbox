@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+
 package com.crdroid.sandbox.ui
 
 import android.content.Context
@@ -22,6 +24,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -32,8 +35,21 @@ import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Android
+import androidx.compose.material.icons.rounded.AudioFile
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.FolderZip
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.PictureAsPdf
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.VideoFile
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -41,20 +57,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.crdroid.sandbox.R
 import com.crdroid.sandbox.io.FileVaultManager
 import com.crdroid.sandbox.io.VaultFile
+import com.crdroid.sandbox.ui.components.EmptyState
+import com.crdroid.sandbox.ui.components.PreferenceGroupTitle
+import com.crdroid.sandbox.ui.components.SandboxTextButton
+import com.crdroid.sandbox.ui.components.SandboxTonalButton
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -326,10 +345,18 @@ fun VaultTab(
             val isDelete = showDeleteConfirm
             AlertDialog(
                 onDismissRequest = { showDeleteConfirm = false; showRestoreConfirm = false },
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                icon = {
+                    Icon(
+                        imageVector = if (isDelete) Icons.Rounded.Delete else Icons.Rounded.Restore,
+                        contentDescription = null,
+                        tint = if (isDelete) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary
+                    )
+                },
                 title = { Text(stringResource(if (isDelete) R.string.action_delete else R.string.action_restore)) },
                 text = { Text(if (isDelete) "Permanently delete ${selectedFiles.size} files?" else "Restore ${selectedFiles.size} files?") },
                 confirmButton = {
-                    TextButton(onClick = { if (isDelete) executeDelete() else executeRestore(); showDeleteConfirm = false; showRestoreConfirm = false }) {
+                    SandboxTextButton(onClick = { if (isDelete) executeDelete() else executeRestore(); showDeleteConfirm = false; showRestoreConfirm = false }) {
                         Text(
                             stringResource(if (isDelete) R.string.action_delete else R.string.action_restore),
                             color = if (isDelete) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
@@ -337,7 +364,7 @@ fun VaultTab(
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showDeleteConfirm = false; showRestoreConfirm = false }) {
+                    SandboxTextButton(onClick = { showDeleteConfirm = false; showRestoreConfirm = false }) {
                         Text(stringResource(R.string.action_cancel))
                     }
                 }
@@ -417,8 +444,7 @@ private fun VaultLoadingScreen() {
 
 @Composable
 private fun SectionHeader(title: String) {
-    Text(text = title.uppercase(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
-        fontWeight = FontWeight.Bold, letterSpacing = 1.sp, modifier = Modifier.padding(vertical = 8.dp))
+    PreferenceGroupTitle(title)
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -441,15 +467,57 @@ private fun MediaGridItem(file: VaultFile, vaultManager: FileVaultManager, isSel
         }
     }
 
-    Box(modifier = Modifier.aspectRatio(1f).clip(MaterialTheme.shapes.large).combinedClickable(onClick = onClick, onLongClick = onLongClick).background(MaterialTheme.colorScheme.surfaceBright)) {
+    val scale by animateFloatAsState(
+        targetValue = if (isSelected) 0.9f else 1f,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "mediaSelectScale"
+    )
+    Box(
+        modifier = Modifier
+            .aspectRatio(1f)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(if (isSelected) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.large)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .background(MaterialTheme.colorScheme.surfaceBright)
+    ) {
         if (bitmap != null) {
             Image(bitmap = bitmap!!.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         } else {
-            Icon(if (isVideo) Icons.Default.VideoFile else Icons.Default.Image, null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f), modifier = Modifier.align(Alignment.Center))
+            Icon(
+                imageVector = if (isVideo) Icons.Rounded.VideoFile else Icons.Rounded.Image,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                modifier = Modifier.align(Alignment.Center)
+            )
         }
-        if (isVideo) Icon(Icons.Default.PlayCircle, null, tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.size(28.dp).align(Alignment.Center))
-        if (isSelected) Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f))) {
-            Icon(Icons.Default.CheckCircle, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(8.dp).size(24.dp).background(Color.White, CircleShape).clip(CircleShape).align(Alignment.TopEnd))
+        if (isVideo) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .align(Alignment.Center)
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.45f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Rounded.PlayArrow, null, tint = Color.White, modifier = Modifier.size(24.dp))
+            }
+        }
+        if (isSelected) {
+            Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primary.copy(alpha = 0.25f))) {
+                Icon(
+                    imageVector = Icons.Rounded.CheckCircle,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp)
+                        .size(24.dp)
+                        .background(MaterialTheme.colorScheme.onPrimary, CircleShape)
+                )
+            }
         }
     }
 }
@@ -457,26 +525,44 @@ private fun MediaGridItem(file: VaultFile, vaultManager: FileVaultManager, isSel
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun FileListItem(file: VaultFile, isSelected: Boolean, onClick: () -> Unit, onLongClick: () -> Unit) {
-    Surface(modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = onLongClick),
-        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surfaceBright, shape = MaterialTheme.shapes.large) {
-        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Surface(
+        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceBright,
+        shape = MaterialTheme.shapes.largeIncreased,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                .heightIn(min = 72.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             val icon = when {
-                file.mimeType.startsWith("video/") -> Icons.Default.VideoFile
-                file.mimeType.startsWith("audio/") -> Icons.Default.AudioFile
-                file.mimeType == "application/pdf" -> Icons.Default.PictureAsPdf
-                file.mimeType == "application/vnd.android.package-archive" -> Icons.Default.Android
-                file.mimeType.contains("zip") -> Icons.Default.FolderZip
-                else -> Icons.Default.InsertDriveFile
+                file.mimeType.startsWith("video/") -> Icons.Rounded.VideoFile
+                file.mimeType.startsWith("audio/") -> Icons.Rounded.AudioFile
+                file.mimeType == "application/pdf" -> Icons.Rounded.PictureAsPdf
+                file.mimeType == "application/vnd.android.package-archive" -> Icons.Rounded.Android
+                file.mimeType.contains("zip") -> Icons.Rounded.FolderZip
+                else -> Icons.Rounded.Description
             }
-            Box(modifier = Modifier.size(40.dp).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(22.dp))
             }
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(file.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(formatFileSize(file.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(file.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(formatFileSize(file.size), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (isSelected) Icon(Icons.Default.CheckCircle, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+            if (isSelected) {
+                Spacer(modifier = Modifier.width(16.dp))
+                Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+            }
         }
     }
 }
@@ -508,63 +594,46 @@ private fun formatFileSize(size: Long): String {
     return String.format("%.1f %s", size / Math.pow(1024.0, digitGroups.toDouble()), units[digitGroups])
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LockedVaultScreen(onUnlockRequest: () -> Unit) {
-    Box(
+    EmptyState(
+        icon = Icons.Rounded.Lock,
+        title = stringResource(R.string.vault_locked_title),
+        description = stringResource(R.string.vault_locked_description),
         modifier = Modifier
-            .fillMaxSize()
             .navigationBarsPadding()
             .padding(bottom = 80.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp)) {
-            Box(modifier = Modifier.size(96.dp).clip(MaterialTheme.shapes.extraLarge).background(MaterialTheme.colorScheme.surfaceBright), contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.Lock, null, modifier = Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary)
-            }
-            Spacer(modifier = Modifier.height(24.dp))
-            Text(stringResource(R.string.vault_locked_title), style = MaterialTheme.typography.titleMediumEmphasized)
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(stringResource(R.string.vault_locked_description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(modifier = Modifier.height(24.dp))
-            FilledTonalButton(onClick = onUnlockRequest, shape = MaterialTheme.shapes.extraLarge) {
-                Icon(Icons.Filled.LockOpen, null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.action_unlock))
-            }
+        action = {
+            SandboxTonalButton(
+                text = stringResource(R.string.action_unlock),
+                icon = Icons.Rounded.LockOpen,
+                onClick = onUnlockRequest
+            )
         }
-    }
+    )
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun EmptyVaultScreen(onImportClick: () -> Unit) {
-    Box(
+    EmptyState(
+        icon = Icons.Rounded.FolderOpen,
+        title = stringResource(R.string.vault_empty_title),
+        description = stringResource(R.string.vault_empty_description),
         modifier = Modifier
-            .fillMaxSize()
             .navigationBarsPadding()
             .padding(bottom = 80.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp)) {
-            Icon(Icons.Outlined.FolderOpen, null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(stringResource(R.string.vault_empty_title), style = MaterialTheme.typography.titleMedium)
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(stringResource(R.string.vault_empty_description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(modifier = Modifier.height(24.dp))
-            FilledTonalButton(
+        iconContainer = MaterialTheme.colorScheme.surfaceContainerHighest,
+        iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
+        action = {
+            SandboxTonalButton(
+                text = stringResource(R.string.action_import_vault),
+                icon = Icons.Rounded.Add,
                 onClick = onImportClick,
-                shape = MaterialTheme.shapes.extraLarge,
                 colors = ButtonDefaults.filledTonalButtonColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
-            ) {
-                Icon(Icons.Default.Add, null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.action_import_vault))
-            }
+            )
         }
-    }
+    )
 }
