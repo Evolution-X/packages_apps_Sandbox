@@ -24,7 +24,7 @@
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+        android:theme="@style/Theme.Sandbox">
         
         <activity
             android:name=".MainActivity"
@@ -44,7 +44,7 @@
             android:clearTaskOnLaunch="true"
             android:screenOrientation="portrait"
             android:configChanges="smallestScreenSize|screenSize|uiMode|screenLayout|orientation"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+            android:theme="@style/Theme.Sandbox">
             <intent-filter>
                 <action android:name="com.crdroid.sandbox.action.AUTHENTICATE" />
                 <action android:name="com.crdroid.sandbox.action.SYSTEM_UNLOCK" />

@@ -31,6 +31,7 @@ android_app {
     static_libs: [
         "ax_compose",
         "ax_sandbox_shared",
+        "commonutils",
         "androidx.activity_activity-compose",
         "androidx.core_core-ktx",
         "androidx.appcompat_appcompat",
