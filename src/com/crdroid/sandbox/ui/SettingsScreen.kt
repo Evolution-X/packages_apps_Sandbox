@@ -13,43 +13,48 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+
 package com.crdroid.sandbox.ui
 
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoMode
-import androidx.compose.material.icons.outlined.Backup
-import androidx.compose.material.icons.outlined.Fingerprint
-import androidx.compose.material.icons.outlined.Help
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.LockReset
-import androidx.compose.material.icons.outlined.Password
-import androidx.compose.material.icons.outlined.Pattern
-import androidx.compose.material.icons.outlined.Pin
-import androidx.compose.material.icons.outlined.SettingsBackupRestore
+import androidx.compose.material.icons.automirrored.rounded.Help
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.AutoMode
+import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.LockClock
+import androidx.compose.material.icons.rounded.LockReset
+import androidx.compose.material.icons.rounded.Password
+import androidx.compose.material.icons.rounded.Pattern
+import androidx.compose.material.icons.rounded.Pin
+import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.SettingsBackupRestore
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import com.android.axion.compose.preferences.BasePreference
-import com.android.axion.compose.preferences.ClickablePreference
-import com.android.axion.compose.preferences.ListPreference
-import com.android.axion.compose.preferences.PreferenceGroup
-import com.android.axion.compose.preferences.SwitchPreference
-import com.android.axion.compose.scaffold.AxionScaffold
 import com.crdroid.sandbox.R
 import com.crdroid.sandbox.security.LockedAppBehavior
 import com.crdroid.sandbox.security.PrivateSectionBehavior
 import com.crdroid.sandbox.security.SecurityType
+import com.crdroid.sandbox.ui.components.BasePreference
+import com.crdroid.sandbox.ui.components.ClickablePreference
+import com.crdroid.sandbox.ui.components.ListPreference
+import com.crdroid.sandbox.ui.components.PreferenceGroup
+import com.crdroid.sandbox.ui.components.SettingsList
+import com.crdroid.sandbox.ui.components.SettingsScaffold
+import com.crdroid.sandbox.ui.components.SwitchPreference
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,25 +82,19 @@ fun SettingsScreen(
     onRestoreAppList: () -> Unit
 ) {
     val timeoutOptions = listOf(
-        "15" to stringResource(R.string.timeout_15s),
-        "30" to stringResource(R.string.timeout_30s),
-        "60" to stringResource(R.string.timeout_60s),
-        "120" to stringResource(R.string.timeout_120s),
-        "300" to stringResource(R.string.timeout_300s)
+        15 to stringResource(R.string.timeout_15s),
+        30 to stringResource(R.string.timeout_30s),
+        60 to stringResource(R.string.timeout_60s),
+        120 to stringResource(R.string.timeout_120s),
+        300 to stringResource(R.string.timeout_300s)
     )
 
-    AxionScaffold(
+    SettingsScaffold(
         title = stringResource(R.string.settings_title),
-        onBackClick = onBackClick
+        onBack = onBackClick
     ) { paddingValues ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(horizontal = 16.dp)
-        ) {
+        SettingsList(paddingValues) {
             item {
-                Spacer(modifier = Modifier.height(8.dp))
                 SecuritySection(
                     currentSecurityType = currentSecurityType,
                     onChangeSecurityType = onChangeSecurityType
@@ -104,7 +103,6 @@ fun SettingsScreen(
 
             if (isBiometricAvailable) {
                 item {
-                    Spacer(modifier = Modifier.height(12.dp))
                     BiometricsSection(
                         isBiometricEnabled = isBiometricEnabled,
                         isPreferBiometric = isPreferBiometric,
@@ -116,7 +114,6 @@ fun SettingsScreen(
 
             if (currentSecurityType != SecurityType.NONE) {
                 item {
-                    Spacer(modifier = Modifier.height(12.dp))
                     RecoverySection(
                         hasSecurityQuestion = hasSecurityQuestion,
                         onSetupRecovery = onSetupRecovery,
@@ -126,7 +123,6 @@ fun SettingsScreen(
             }
 
             item {
-                Spacer(modifier = Modifier.height(12.dp))
                 LockedAppBehaviorSection(
                     currentBehavior = currentLockedAppBehavior,
                     currentTimeout = currentLockedAppTimeout,
@@ -137,7 +133,6 @@ fun SettingsScreen(
             }
 
             item {
-                Spacer(modifier = Modifier.height(12.dp))
                 PrivateSectionBehaviorSection(
                     currentBehavior = currentPrivateBehavior,
                     currentTimeout = currentPrivateTimeout,
@@ -148,18 +143,13 @@ fun SettingsScreen(
             }
 
             item {
-                Spacer(modifier = Modifier.height(12.dp))
                 BackupRestoreSection(
                     onBackup = onBackupAppList,
                     onRestore = onRestoreAppList
                 )
             }
 
-            item {
-                Spacer(modifier = Modifier.height(12.dp))
-                AboutSection()
-                Spacer(modifier = Modifier.height(32.dp))
-            }
+            item { AboutSection() }
         }
     }
 }
@@ -174,7 +164,7 @@ private fun BackupRestoreSection(
             ClickablePreference(
                 title = stringResource(R.string.settings_backup_applist),
                 summary = stringResource(R.string.settings_backup_applist_summary),
-                icon = Icons.Outlined.Backup,
+                icon = Icons.Rounded.Backup,
                 onClick = onBackup
             )
         }
@@ -182,7 +172,7 @@ private fun BackupRestoreSection(
             ClickablePreference(
                 title = stringResource(R.string.settings_restore_applist),
                 summary = stringResource(R.string.settings_restore_applist_summary),
-                icon = Icons.Outlined.SettingsBackupRestore,
+                icon = Icons.Rounded.SettingsBackupRestore,
                 onClick = onRestore
             )
         }
@@ -202,10 +192,10 @@ private fun SecuritySection(
     }
 
     val lockTypeIcon = when (currentSecurityType) {
-        SecurityType.PIN -> Icons.Outlined.Pin
-        SecurityType.PASSWORD -> Icons.Outlined.Password
-        SecurityType.PATTERN -> Icons.Outlined.Pattern
-        SecurityType.NONE -> Icons.Outlined.Lock
+        SecurityType.PIN -> Icons.Rounded.Pin
+        SecurityType.PASSWORD -> Icons.Rounded.Password
+        SecurityType.PATTERN -> Icons.Rounded.Pattern
+        SecurityType.NONE -> Icons.Rounded.Lock
     }
 
     PreferenceGroup(title = stringResource(R.string.settings_security_title)) {
@@ -217,30 +207,61 @@ private fun SecuritySection(
             )
         }
         item {
-            ClickablePreference(
+            LockTypePreference(
                 title = stringResource(R.string.settings_use_pin),
                 summary = stringResource(R.string.settings_use_pin_summary),
-                icon = Icons.Outlined.Pin,
+                icon = Icons.Rounded.Pin,
+                selected = currentSecurityType == SecurityType.PIN,
                 onClick = { onChangeSecurityType(SecurityType.PIN) }
             )
         }
         item {
-            ClickablePreference(
+            LockTypePreference(
                 title = stringResource(R.string.settings_use_password),
                 summary = stringResource(R.string.settings_use_password_summary),
-                icon = Icons.Outlined.Password,
+                icon = Icons.Rounded.Password,
+                selected = currentSecurityType == SecurityType.PASSWORD,
                 onClick = { onChangeSecurityType(SecurityType.PASSWORD) }
             )
         }
         item {
-            ClickablePreference(
+            LockTypePreference(
                 title = stringResource(R.string.settings_use_pattern),
                 summary = stringResource(R.string.settings_use_pattern_summary),
-                icon = Icons.Outlined.Pattern,
+                icon = Icons.Rounded.Pattern,
+                selected = currentSecurityType == SecurityType.PATTERN,
                 onClick = { onChangeSecurityType(SecurityType.PATTERN) }
             )
         }
     }
+}
+
+@Composable
+private fun LockTypePreference(
+    title: String,
+    summary: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val check: (@Composable () -> Unit)? = if (selected) {
+        {
+            Icon(
+                imageVector = Icons.Rounded.Check,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        }
+    } else {
+        null
+    }
+    ClickablePreference(
+        title = title,
+        summary = summary,
+        icon = icon,
+        onClick = onClick,
+        widget = check
+    )
 }
 
 @Composable
@@ -257,7 +278,7 @@ private fun BiometricsSection(
                 summary = stringResource(R.string.settings_biometric_unlock_summary),
                 checked = isBiometricEnabled,
                 onCheckedChange = onChangeBiometricEnabled,
-                icon = Icons.Outlined.Fingerprint
+                icon = Icons.Rounded.Fingerprint
             )
         }
         if (isBiometricEnabled) {
@@ -267,7 +288,7 @@ private fun BiometricsSection(
                     summary = stringResource(R.string.settings_auto_biometric_summary),
                     checked = isPreferBiometric,
                     onCheckedChange = onChangePreferBiometric,
-                    icon = Icons.Outlined.AutoMode
+                    icon = Icons.Rounded.AutoMode
                 )
             }
         }
@@ -286,14 +307,14 @@ private fun RecoverySection(
                 ClickablePreference(
                     title = stringResource(R.string.settings_forgot_password),
                     summary = stringResource(R.string.settings_forgot_password_summary),
-                    icon = Icons.Outlined.LockReset,
+                    icon = Icons.Rounded.LockReset,
                     onClick = onForgotPassword
                 )
             } else {
                 ClickablePreference(
                     title = stringResource(R.string.settings_setup_question),
                     summary = stringResource(R.string.settings_setup_question_summary),
-                    icon = Icons.Outlined.Help,
+                    icon = Icons.AutoMirrored.Rounded.Help,
                     onClick = onSetupRecovery
                 )
             }
@@ -305,27 +326,25 @@ private fun RecoverySection(
 private fun LockedAppBehaviorSection(
     currentBehavior: LockedAppBehavior,
     currentTimeout: Int,
-    timeoutOptions: List<Pair<String, String>>,
+    timeoutOptions: List<Pair<Int, String>>,
     onChangeBehavior: (LockedAppBehavior) -> Unit,
     onChangeTimeout: (Int) -> Unit
 ) {
     val behaviorOptions = listOf(
-        LockedAppBehavior.ON_LEAVE.name to stringResource(R.string.settings_behavior_on_leave),
-        LockedAppBehavior.TIMEOUT.name to stringResource(R.string.settings_behavior_timeout),
-        LockedAppBehavior.ON_SCREEN_OFF.name to stringResource(R.string.settings_behavior_screen_off),
-        LockedAppBehavior.ON_KILL.name to stringResource(R.string.settings_behavior_on_kill)
+        LockedAppBehavior.ON_LEAVE to stringResource(R.string.settings_behavior_on_leave),
+        LockedAppBehavior.TIMEOUT to stringResource(R.string.settings_behavior_timeout),
+        LockedAppBehavior.ON_SCREEN_OFF to stringResource(R.string.settings_behavior_screen_off),
+        LockedAppBehavior.ON_KILL to stringResource(R.string.settings_behavior_on_kill)
     )
 
     PreferenceGroup(title = stringResource(R.string.settings_locked_behavior_title)) {
         item {
             ListPreference(
                 title = stringResource(R.string.settings_locked_behavior_summary),
+                icon = Icons.Rounded.LockClock,
                 options = behaviorOptions,
-                value = currentBehavior.name,
-                onValueChange = { value ->
-                    val behavior = LockedAppBehavior.valueOf(value)
-                    onChangeBehavior(behavior)
-                }
+                value = currentBehavior,
+                onValueChange = onChangeBehavior
             )
         }
         if (currentBehavior == LockedAppBehavior.TIMEOUT) {
@@ -333,9 +352,10 @@ private fun LockedAppBehaviorSection(
                 ListPreference(
                     title = stringResource(R.string.settings_timeout_title),
                     summary = stringResource(R.string.settings_behavior_timeout_summary, currentTimeout),
+                    icon = Icons.Rounded.Timer,
                     options = timeoutOptions,
-                    value = currentTimeout.toString(),
-                    onValueChange = { value -> onChangeTimeout(value.toInt()) }
+                    value = currentTimeout,
+                    onValueChange = onChangeTimeout
                 )
             }
         }
@@ -346,25 +366,23 @@ private fun LockedAppBehaviorSection(
 private fun PrivateSectionBehaviorSection(
     currentBehavior: PrivateSectionBehavior,
     currentTimeout: Int,
-    timeoutOptions: List<Pair<String, String>>,
+    timeoutOptions: List<Pair<Int, String>>,
     onChangeBehavior: (PrivateSectionBehavior) -> Unit,
     onChangeTimeout: (Int) -> Unit
 ) {
     val behaviorOptions = listOf(
-        PrivateSectionBehavior.ON_LEAVE.name to stringResource(R.string.settings_private_on_leave),
-        PrivateSectionBehavior.TIMEOUT.name to stringResource(R.string.settings_private_timeout)
+        PrivateSectionBehavior.ON_LEAVE to stringResource(R.string.settings_private_on_leave),
+        PrivateSectionBehavior.TIMEOUT to stringResource(R.string.settings_private_timeout)
     )
 
     PreferenceGroup(title = stringResource(R.string.settings_private_behavior_title)) {
         item {
             ListPreference(
                 title = stringResource(R.string.settings_private_behavior_summary),
+                icon = Icons.Rounded.Security,
                 options = behaviorOptions,
-                value = currentBehavior.name,
-                onValueChange = { value ->
-                    val behavior = PrivateSectionBehavior.valueOf(value)
-                    onChangeBehavior(behavior)
-                }
+                value = currentBehavior,
+                onValueChange = onChangeBehavior
             )
         }
         if (currentBehavior == PrivateSectionBehavior.TIMEOUT) {
@@ -372,9 +390,10 @@ private fun PrivateSectionBehaviorSection(
                 ListPreference(
                     title = stringResource(R.string.settings_timeout_title),
                     summary = stringResource(R.string.settings_private_timeout_summary, currentTimeout),
+                    icon = Icons.Rounded.Timer,
                     options = timeoutOptions,
-                    value = currentTimeout.toString(),
-                    onValueChange = { value -> onChangeTimeout(value.toInt()) }
+                    value = currentTimeout,
+                    onValueChange = onChangeTimeout
                 )
             }
         }
@@ -389,8 +408,14 @@ private fun AboutSection() {
             ClickablePreference(
                 title = stringResource(R.string.settings_version),
                 summary = stringResource(R.string.settings_version_value),
-                icon = Icons.Outlined.Info,
-                showExternalIcon = true,
+                icon = Icons.Rounded.Info,
+                widget = {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
                 onClick = {
                     val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/crdroidandroid/android_packages_apps_Sandbox"))
                     context.startActivity(intent)
