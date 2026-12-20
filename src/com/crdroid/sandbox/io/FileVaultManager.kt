@@ -124,6 +124,7 @@ class FileVaultManager(context: Context) {
         private const val DEK_SIZE = 32
         private const val CHUNK_PLAIN_SIZE = 262_144 // 256 KiB per authenticated chunk
         private const val IO_BUFFER_SIZE = 65_536
+        private const val KEYSTORE_MAX_UPDATE = 32 * 1024
         private const val THUMB_TARGET_PX = 360
         private const val THUMB_JPEG_QUALITY = 82
         private const val THUMB_RAM_CACHE_BYTES = 16 * 1024 * 1024 // 16 MiB bounded Bitmap cache
@@ -813,7 +814,7 @@ class FileVaultManager(context: Context) {
         private var operation: KeyStoreOperation? = null
         private var finished = false
         private var closed = false
-        private val cipherBuf = ByteArray(IO_BUFFER_SIZE)
+        private val cipherBuf = ByteArray(KEYSTORE_MAX_UPDATE)
         private var plainChunk: ByteArray = ByteArray(0)
         private var plainPos = 0
         private val single = ByteArray(1)
