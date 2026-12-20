@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.android.axion.sandbox.ui
+package com.crdroid.sandbox.ui
 
 import android.app.AxSandboxManager
 import android.app.PendingIntent
@@ -179,7 +179,7 @@ import com.android.axion.compose.preferences.rememberSettingsFlow
 import com.android.axion.compose.scaffold.AxionLargeTopAppBar
 import com.android.axion.compose.scaffold.AxionScaffold
 import com.android.axion.compose.sheet.BottomSheetDialog
-import com.android.axion.sandbox.R
+import com.crdroid.sandbox.R
 import com.android.internal.app.HiddenNotificationInfo
 import com.android.internal.app.IHiddenNotificationListener
 import java.text.SimpleDateFormat

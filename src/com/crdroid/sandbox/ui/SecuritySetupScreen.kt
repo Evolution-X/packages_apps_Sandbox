@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.android.axion.sandbox.ui
+package com.crdroid.sandbox.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -45,8 +45,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.android.axion.compose.preferences.ClickablePreference
 import com.android.axion.compose.preferences.PreferenceGroup
-import com.android.axion.sandbox.R
-import com.android.axion.sandbox.security.SecurityType
+import com.crdroid.sandbox.R
+import com.crdroid.sandbox.security.SecurityType
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.android.axion.sandbox
+package com.crdroid.sandbox
 
 import android.app.Activity
 import android.app.AxSandboxManager
@@ -43,12 +43,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.lifecycleScope
-import com.android.axion.sandbox.security.SandboxSecurityManager
-import com.android.axion.sandbox.security.SecurityType
-import com.android.axion.sandbox.ui.LockScreen
-import com.android.axion.sandbox.ui.PasswordScreen
-import com.android.axion.sandbox.ui.PatternScreen
-import com.android.axion.sandbox.ui.theme.SandboxTheme
+import com.crdroid.sandbox.security.SandboxSecurityManager
+import com.crdroid.sandbox.security.SecurityType
+import com.crdroid.sandbox.ui.LockScreen
+import com.crdroid.sandbox.ui.PasswordScreen
+import com.crdroid.sandbox.ui.PatternScreen
+import com.crdroid.sandbox.ui.theme.SandboxTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -306,7 +306,7 @@ class AuthenticateActivity : ComponentActivity() {
     }
 
     companion object {
-        private const val TAG = "AxSandbox.Auth"
+        private const val TAG = "Sandbox.Auth"
 
         const val EXTRA_PACKAGE_NAME = "package_name"
         const val EXTRA_APP_LABEL = "app_label"
@@ -315,8 +315,8 @@ class AuthenticateActivity : ComponentActivity() {
         const val EXTRA_LOCKED_PACKAGE = "LOCKED_PACKAGE"
         const val EXTRA_LOCKED_UID = "LOCKED_UID"
 
-        const val ACTION_AUTHENTICATE = "com.android.axion.sandbox.action.AUTHENTICATE"
-        const val ACTION_SYSTEM_UNLOCK = "com.android.axion.sandbox.action.SYSTEM_UNLOCK"
+        const val ACTION_AUTHENTICATE = "com.crdroid.sandbox.action.AUTHENTICATE"
+        const val ACTION_SYSTEM_UNLOCK = "com.crdroid.sandbox.action.SYSTEM_UNLOCK"
 
         private const val EXIT_ANIMATION_MS = 300L
         private const val UI_DEFER_MS = 400L

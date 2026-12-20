@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest 
     xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.android.axion.sandbox"
+    package="com.crdroid.sandbox"
     android:sharedUserId="android.uid.system">
 
     <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="36" />
@@ -39,16 +39,16 @@
         <activity
             android:exported="true"
             android:process=":auth"
-            android:name="com.android.axion.sandbox.AuthenticateActivity"
+            android:name="com.crdroid.sandbox.AuthenticateActivity"
             android:excludeFromRecents="true"
             android:clearTaskOnLaunch="true"
             android:screenOrientation="portrait"
             android:configChanges="smallestScreenSize|screenSize|uiMode|screenLayout|orientation"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
             <intent-filter>
-                <action android:name="com.android.axion.sandbox.action.AUTHENTICATE" />
-                <action android:name="com.android.axion.sandbox.action.SYSTEM_UNLOCK" />
-                <action android:name="com.android.axion.sandbox.action.UNLOCK_PRIVATE_AREA" />
+                <action android:name="com.crdroid.sandbox.action.AUTHENTICATE" />
+                <action android:name="com.crdroid.sandbox.action.SYSTEM_UNLOCK" />
+                <action android:name="com.crdroid.sandbox.action.UNLOCK_PRIVATE_AREA" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
@@ -56,7 +56,7 @@
         <!-- Secure Custom Provider for Streaming & Seeking -->
         <provider
             android:name=".io.VaultFileProvider"
-            android:authorities="com.android.axion.sandbox.vault"
+            android:authorities="com.crdroid.sandbox.vault"
             android:exported="false"
             android:forceUriPermissions="true"
             android:grantUriPermissions="true" />
@@ -64,7 +64,7 @@
         <!-- Standard FileProvider for internal cache sharing -->
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="com.android.axion.sandbox.fileprovider"
+            android:authorities="com.crdroid.sandbox.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data

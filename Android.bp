@@ -1,5 +1,5 @@
 android_app {
-    name: "AxSandbox",
+    name: "Sandbox",
     manifest: "AndroidManifest.xml",
 
     defaults: [
@@ -17,7 +17,7 @@ android_app {
     system_ext_specific: true,
 
     required: [
-        "privapp-permissions-axsandbox",
+        "privapp-permissions-sandbox",
     ],
 
     optimize: {
@@ -59,9 +59,9 @@ android_app {
 }
 
 prebuilt_etc {
-    name: "privapp-permissions-axsandbox",
+    name: "privapp-permissions-sandbox",
     system_ext_specific: true,
-    src: "privapp-permissions-axsandbox.xml",
+    src: "privapp-permissions-sandbox.xml",
     sub_dir: "permissions",
     filename_from_src: true,
 }

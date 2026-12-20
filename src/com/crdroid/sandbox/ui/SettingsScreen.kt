@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.android.axion.sandbox.ui
+package com.crdroid.sandbox.ui
 
 import android.content.Intent
 import android.net.Uri
@@ -46,10 +46,10 @@ import com.android.axion.compose.preferences.ListPreference
 import com.android.axion.compose.preferences.PreferenceGroup
 import com.android.axion.compose.preferences.SwitchPreference
 import com.android.axion.compose.scaffold.AxionScaffold
-import com.android.axion.sandbox.R
-import com.android.axion.sandbox.security.LockedAppBehavior
-import com.android.axion.sandbox.security.PrivateSectionBehavior
-import com.android.axion.sandbox.security.SecurityType
+import com.crdroid.sandbox.R
+import com.crdroid.sandbox.security.LockedAppBehavior
+import com.crdroid.sandbox.security.PrivateSectionBehavior
+import com.crdroid.sandbox.security.SecurityType
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

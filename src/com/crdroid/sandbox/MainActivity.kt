@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.android.axion.sandbox
+package com.crdroid.sandbox
 
 import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
@@ -44,21 +44,21 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.lifecycleScope
-import com.android.axion.sandbox.io.BackupManager
-import com.android.axion.sandbox.io.VaultAccessController
-import com.android.axion.sandbox.security.LockedAppBehavior
-import com.android.axion.sandbox.security.PrivateSectionBehavior
-import com.android.axion.sandbox.security.SecurityType
-import com.android.axion.sandbox.security.SandboxSecurityManager
-import com.android.axion.sandbox.ui.ForgotPasswordScreen
-import com.android.axion.sandbox.ui.LockScreen
-import com.android.axion.sandbox.ui.PasswordScreen
-import com.android.axion.sandbox.ui.PatternScreen
-import com.android.axion.sandbox.ui.SandboxApp
-import com.android.axion.sandbox.ui.SecurityQuestionSetupScreen
-import com.android.axion.sandbox.ui.SecuritySetupScreen
-import com.android.axion.sandbox.ui.SettingsScreen
-import com.android.axion.sandbox.ui.theme.SandboxTheme
+import com.crdroid.sandbox.io.BackupManager
+import com.crdroid.sandbox.io.VaultAccessController
+import com.crdroid.sandbox.security.LockedAppBehavior
+import com.crdroid.sandbox.security.PrivateSectionBehavior
+import com.crdroid.sandbox.security.SecurityType
+import com.crdroid.sandbox.security.SandboxSecurityManager
+import com.crdroid.sandbox.ui.ForgotPasswordScreen
+import com.crdroid.sandbox.ui.LockScreen
+import com.crdroid.sandbox.ui.PasswordScreen
+import com.crdroid.sandbox.ui.PatternScreen
+import com.crdroid.sandbox.ui.SandboxApp
+import com.crdroid.sandbox.ui.SecurityQuestionSetupScreen
+import com.crdroid.sandbox.ui.SecuritySetupScreen
+import com.crdroid.sandbox.ui.SettingsScreen
+import com.crdroid.sandbox.ui.theme.SandboxTheme
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {

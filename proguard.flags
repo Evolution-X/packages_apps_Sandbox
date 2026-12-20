@@ -1,1 +1,1 @@
--keep class com.android.axion.sandbox.** { *; }
+-keep class com.crdroid.sandbox.** { *; }
