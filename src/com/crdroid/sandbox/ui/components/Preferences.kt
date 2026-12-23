@@ -110,7 +110,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.crdroid.sandbox.R
 import com.crdroid.sandbox.ui.theme.segmented
-import com.android.crdroid.utils.IconTinterUtils
+import com.android.evolution.utils.IconTinterUtils
 
 private const val DISABLED_ALPHA = 0.38f
 

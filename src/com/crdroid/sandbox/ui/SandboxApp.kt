@@ -171,6 +171,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.crdroid.sandbox.AppLock
 import com.crdroid.sandbox.R
 import com.crdroid.sandbox.ui.components.BasePreference
 import com.crdroid.sandbox.ui.components.ClickablePreference
@@ -307,7 +308,8 @@ fun SandboxApp(
                                 label = entry.label,
                                 iconPainter = painter,
                                 uid = 0,
-                                isLocked = userPkgs.locked.contains(entry.packageName),
+                                isLocked = userPkgs.locked.contains(entry.packageName) ||
+                                    AppLock.isEnabled(context, entry.packageName, entry.userId),
                                 isHidden = userPkgs.hidden.contains(entry.packageName),
                                 isLauncherHidden = userPkgs.launcherHidden.contains(entry.packageName),
                                 isSandboxed = userPkgs.sandboxed.contains(entry.packageName),
@@ -2008,7 +2010,7 @@ private fun NotificationItem(
 private suspend fun toggleAppLock(context: Context, packageName: String, userId: Int, lock: Boolean) = withContext(Dispatchers.IO) {
     try {
         val sandboxManager = context.getSystemService(Context.AX_SANDBOX_SERVICE) as? AxSandboxManager ?: return@withContext
-        if (lock) sandboxManager.addLockedApp(packageName, userId) else sandboxManager.removeLockedApp(packageName, userId)
+        AppLock.setLocked(context, sandboxManager, packageName, userId, lock)
     } catch (e: Exception) {
         Log.e(TAG, "Error toggling app lock for $packageName", e)
     }

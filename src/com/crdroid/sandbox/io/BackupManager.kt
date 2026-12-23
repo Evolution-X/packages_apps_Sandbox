@@ -19,6 +19,7 @@ import android.app.AxSandboxManager
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import com.crdroid.sandbox.AppLock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -66,7 +67,7 @@ class BackupManager(private val context: Context) {
                     appObj.put("packageName", packageName)
                     appObj.put("userId", userId)
 
-                    val isLocked = try { sandboxManager.getAppLockState(packageName, userId).hasAppLock() } catch (e: Exception) { false }
+                    val isLocked = try { sandboxManager.getAppLockState(packageName, userId).hasAppLock() || AppLock.isEnabled(context, packageName, userId) } catch (e: Exception) { false }
                     val isHidden = try { sandboxManager.isPackageHidden(packageName, userId) } catch (e: Exception) { false }
                     val isSandboxed = try { sandboxManager.isPackageSandboxed(packageName, userId) } catch (e: Exception) { false }
 
@@ -150,11 +151,7 @@ class BackupManager(private val context: Context) {
 
                     val userId = appObj.optInt("userId", 0)
 
-                    if (isLocked) {
-                        sandboxManager.addLockedApp(packageName, userId)
-                    } else {
-                        sandboxManager.removeLockedApp(packageName, userId)
-                    }
+                    AppLock.setLocked(context, sandboxManager, packageName, userId, isLocked)
 
                     sandboxManager.setPackageHidden(packageName, isHidden, userId)
 
